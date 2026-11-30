@@ -359,6 +359,20 @@ Copy-paste snippets in [docs/cli.md](docs/cli.md).
 - Policy linter: unreachable rules, shadowed rules, overlapping
   approve/deny pairs
 
+## Part of a small suite
+
+This is one of a small suite of agent security tools I build and maintain. Each one covers a different part of an agent system, and they are designed to work on their own or together:
+
+- [llm-sentinel](https://github.com/anushamukka9/llm-sentinel) guards prompts going in.
+- [mcp-audit](https://github.com/anushamukka9/mcp-audit) audits MCP server surfaces.
+- [rag-canary](https://github.com/anushamukka9/rag-canary) plants canary tokens in RAG corpora and watches retrieval for leaks.
+- [agent-audit](https://github.com/anushamukka9/agent-audit) keeps the tamper-evident record of what an agent did.
+- [output-contracts](https://github.com/anushamukka9/output-contracts) guards tool outputs coming out.
+- [agent-scopes](https://github.com/anushamukka9/agent-scopes) issues short-lived, task-scoped credentials.
+- [agent-redteam](https://github.com/anushamukka9/agent-redteam) runs adversarial checks against agents.
+- [ai-bom](https://github.com/anushamukka9/ai-bom) inventories what an agent is made of.
+- [agent-threat-model](https://github.com/anushamukka9/agent-threat-model) threat-models an agent system before you build it.
+
 ## License
 
 MIT. See LICENSE.
