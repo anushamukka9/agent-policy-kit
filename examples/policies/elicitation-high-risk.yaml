@@ -1,0 +1,75 @@
+# Elicitation policy pack: high-risk actions pause for a human.
+#
+# A ready-made pack for the four actions I never want an agent to do
+# on a bare allow: send, pay, delete, and publish. None of them is
+# forbidden outright. Each one pauses, in the style of MCP
+# elicitation, and a human who is right there in the session confirms
+# or stops it. See docs/elicitation.md for the flow and
+# examples/elicitation_walkthrough.py for it running.
+#
+# Two hard denies sit above the pauses, on purpose: a confirmation
+# dialog is not a way to talk a human into an action the policy
+# already knows is out of bounds. Payments over the limit and deletes
+# of protected items are denied outright, no question asked.
+#
+# Reads stay quiet. A pack that asks about everything teaches people
+# to confirm without reading, and then the pause protects nothing.
+
+name: elicitation-high-risk
+version: 1
+description: Send, pay, delete, and publish pause for human confirmation. Reads are allowed, the rest is denied.
+default: deny
+
+rules:
+  - name: pay-over-limit-denied
+    description: Payments over $1,000 are out of scope, not a judgment call.
+    decision: deny
+    match:
+      tool: payment.pay
+      args.amount: {gt: 1000}
+
+  - name: delete-protected-denied
+    description: Protected items are never deleted, confirmed or not.
+    decision: deny
+    match:
+      tool: file.delete
+      args.protected: true
+
+  - name: send-needs-confirmation
+    description: Sending email pauses for a human to read it first.
+    decision: approve
+    match:
+      tool: email.send
+
+  - name: message-needs-confirmation
+    description: Posting a message in a shared channel pauses for confirmation.
+    decision: approve
+    match:
+      tool: chat.post
+
+  - name: pay-needs-confirmation
+    description: Any payment at or under the limit pauses for confirmation.
+    decision: approve
+    match:
+      tool: payment.pay
+
+  - name: delete-needs-confirmation
+    description: Deleting a file pauses for confirmation.
+    decision: approve
+    match:
+      tool: file.delete
+
+  - name: publish-needs-confirmation
+    description: Publishing content pauses for confirmation.
+    decision: approve
+    match:
+      tool: content.publish
+
+  - name: reads-allowed
+    description: Reads, lists, and searches need no pause.
+    decision: allow
+    match:
+      any_of:
+        - tool: "*.read"
+        - tool: "*.list"
+        - tool: "*.search"
