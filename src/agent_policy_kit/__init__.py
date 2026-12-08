@@ -14,6 +14,13 @@ from agent_policy_kit.approvals import (
 )
 from agent_policy_kit.audit import log_decision, log_resolution, read_tail
 from agent_policy_kit.compose import PolicySet, evaluate_set, load_policy_set
+from agent_policy_kit.elicitation import (
+    ElicitationOutcome,
+    ElicitationRequest,
+    build_elicitation,
+    elicit,
+    interpret_response,
+)
 from agent_policy_kit.engine import Decision, Explanation, RuleTrace, evaluate, explain
 from agent_policy_kit.exporters import (
     FORMATS as EXPORT_FORMATS,
@@ -35,13 +42,15 @@ from agent_policy_kit.simulate import (
     simulate_set,
 )
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "EXPORT_FORMATS",
     "ApprovalRequiredError",
     "ApprovalStore",
     "Decision",
+    "ElicitationOutcome",
+    "ElicitationRequest",
     "Explanation",
     "ExportResult",
     "Policy",
@@ -53,12 +62,15 @@ __all__ = [
     "Scenario",
     "SimulationReport",
     "SimulationResult",
+    "build_elicitation",
+    "elicit",
     "evaluate",
     "evaluate_set",
     "explain",
     "export_cedar",
     "export_policy",
     "export_rego",
+    "interpret_response",
     "list_pending",
     "load_policy",
     "load_policy_set",

@@ -111,7 +111,10 @@ composition strategy), `examples/explain_dryrun.py` (a rule-by-rule
 trace of a surprising denial, plus a dry run),
 `examples/simulate_walkthrough.py` (inline, file, and batch
 simulations against the support policy, with the scenario batch in
-`examples/simulate-scenarios.json`), and
+`examples/simulate-scenarios.json`),
+`examples/elicitation_walkthrough.py` (the elicitation policy pack
+below, with a scripted human confirming, declining, and cancelling),
+and
 `examples/export_example.py` (the support policy exported to Rego and
 Cedar, warnings and all). Framework examples live
 in `examples/adapters/` (OpenAI Agents SDK and CrewAI, runnable without
@@ -142,7 +145,31 @@ log format in [docs/audit-log.md](docs/audit-log.md). CLI reference in
 [docs/composition.md](docs/composition.md). Framework adapters in
 [docs/adapters.md](docs/adapters.md). Exporting to OPA/Rego and
 Cedar in [docs/export.md](docs/export.md). Simulating tool calls
-before they run in [docs/simulate.md](docs/simulate.md).
+before they run in [docs/simulate.md](docs/simulate.md). Confirming
+high-risk actions in the flow, in the style of MCP elicitation, in
+[docs/elicitation.md](docs/elicitation.md).
+
+## Elicitation: a confirmation pause for high-risk actions
+
+Approval gates are a queue: the action waits in a store until a
+human comes back. Some actions want the other shape. The human is
+right there, the agent is about to send, pay, delete, or publish,
+and the right move is to pause and ask that person now.
+
+The bundled pack, `examples/policies/elicitation-high-risk.yaml`,
+does exactly that: send, pay, delete, and publish all come back as
+`approve`, payments over $1,000 and deletes of protected items are
+denied outright (a dialog is not a way around a limit), and reads
+stay quiet so the pauses keep their meaning. `build_elicitation`
+turns an approve decision into a structured request, a plain message
+naming the tool and every argument plus a small schema with one
+required field, `confirm`, and `elicit` hands it to a responder
+function you supply and interprets the answer: accept with
+`confirm: true` proceeds, decline and cancel never do. The library
+builds the question and reads the answer; how it reaches the human
+(terminal, chat card, web form) is your UI. Full guide in
+[docs/elicitation.md](docs/elicitation.md); runnable walkthrough in
+`examples/elicitation_walkthrough.py`.
 
 ## Policy composition
 
