@@ -114,6 +114,9 @@ simulations against the support policy, with the scenario batch in
 `examples/simulate-scenarios.json`),
 `examples/elicitation_walkthrough.py` (the elicitation policy pack
 below, with a scripted human confirming, declining, and cancelling),
+`examples/receipt_walkthrough.py` (signed decision receipts below:
+three decisions signed, saved, reloaded, verified, and tampered
+with so you can watch verification fail),
 and
 `examples/export_example.py` (the support policy exported to Rego and
 Cedar, warnings and all). Framework examples live
@@ -147,7 +150,8 @@ log format in [docs/audit-log.md](docs/audit-log.md). CLI reference in
 Cedar in [docs/export.md](docs/export.md). Simulating tool calls
 before they run in [docs/simulate.md](docs/simulate.md). Confirming
 high-risk actions in the flow, in the style of MCP elicitation, in
-[docs/elicitation.md](docs/elicitation.md).
+[docs/elicitation.md](docs/elicitation.md). Signed decision receipts
+in [docs/receipts.md](docs/receipts.md).
 
 ## Elicitation: a confirmation pause for high-risk actions
 
@@ -170,6 +174,34 @@ builds the question and reads the answer; how it reaches the human
 (terminal, chat card, web form) is your UI. Full guide in
 [docs/elicitation.md](docs/elicitation.md); runnable walkthrough in
 `examples/elicitation_walkthrough.py`.
+
+## Signed decision receipts
+
+An audit log line can be edited after the fact, and nobody can
+tell. A receipt is the version that can be checked. `issue_receipt`
+signs one decision (the call, the decision, the rule that decided
+it, the policy, the reason, and the time) with a shared secret key,
+using HMAC-SHA256 over a canonical rendering of those fields.
+`verify_receipt` recomputes the signature later, in another tool or
+on another machine, and fails loudly on any change: a deny quietly
+rewritten as an allow does not verify.
+
+```python
+from agent_policy_kit import evaluate, issue_receipt, load_policy, verify_receipt
+
+policy = load_policy("policy.yaml")
+receipt = issue_receipt(evaluate(policy, action), key)
+assert verify_receipt(receipt, key).ok
+```
+
+Receipts are plain JSON, one per decision, and the format is fully
+documented in [docs/receipts.md](docs/receipts.md) so other tools
+can verify them without this library. That is the point:
+[agent-audit](https://github.com/anushamukka9/agent-audit) chains
+these receipts into its tamper-evident log. The honest limit is in
+the doc too: HMAC is symmetric, so anyone holding the key can mint
+receipts as well as verify them. That fits a team auditing its own
+agents; it is not third-party proof.
 
 ## Policy composition
 
@@ -371,8 +403,9 @@ Copy-paste snippets in [docs/cli.md](docs/cli.md).
   and a handful of approvers; it is not a distributed queue. Do not
   point two writers at it over NFS and expect happiness.
 - The audit log is append-only JSONL, not signed. If the trail matters
-  for compliance, ship it somewhere tamper-evident. Signing the log is
-  on the roadmap.
+  for compliance, ship it somewhere tamper-evident, or issue a signed
+  receipt per decision (above) and verify those instead. The log
+  itself is still plain text by design.
 - The core library decides; the adapters enforce. If you call
   `evaluate()` directly, your code must still refuse denied actions
   and must actually wait on approvals. A policy nobody checks is a
@@ -380,7 +413,7 @@ Copy-paste snippets in [docs/cli.md](docs/cli.md).
 
 ## Roadmap
 
-- Signed audit log entries (Ed25519, verify at ingest)
+- Asymmetric (Ed25519) receipt signatures, for third-party verification
 - Multi-approver rules (two humans for destructive actions)
 - Slack/email notifier hooks for pending requests
 - Policy linter: unreachable rules, shadowed rules, overlapping

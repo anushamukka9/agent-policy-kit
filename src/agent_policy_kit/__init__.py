@@ -32,6 +32,20 @@ from agent_policy_kit.exporters import (
     export_rego,
 )
 from agent_policy_kit.policy import Policy, PolicyError, Rule, load_policy
+from agent_policy_kit.receipts import (
+    ALGORITHM as RECEIPT_ALGORITHM,
+)
+from agent_policy_kit.receipts import (
+    RECEIPT_VERSION,
+    Receipt,
+    VerificationResult,
+    generate_key,
+    issue_receipt,
+    read_receipts,
+    verify_receipt,
+    verify_receipts,
+    write_receipts,
+)
 from agent_policy_kit.simulate import (
     Scenario,
     SimulationReport,
@@ -42,10 +56,12 @@ from agent_policy_kit.simulate import (
     simulate_set,
 )
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     "EXPORT_FORMATS",
+    "RECEIPT_ALGORITHM",
+    "RECEIPT_VERSION",
     "ApprovalRequiredError",
     "ApprovalStore",
     "Decision",
@@ -57,11 +73,13 @@ __all__ = [
     "PolicyDeniedError",
     "PolicyError",
     "PolicySet",
+    "Receipt",
     "Rule",
     "RuleTrace",
     "Scenario",
     "SimulationReport",
     "SimulationResult",
+    "VerificationResult",
     "build_elicitation",
     "elicit",
     "evaluate",
@@ -70,13 +88,16 @@ __all__ = [
     "export_cedar",
     "export_policy",
     "export_rego",
+    "generate_key",
     "interpret_response",
+    "issue_receipt",
     "list_pending",
     "load_policy",
     "load_policy_set",
     "load_scenarios",
     "log_decision",
     "log_resolution",
+    "read_receipts",
     "read_tail",
     "request_approval",
     "resolve_approval",
@@ -84,4 +105,7 @@ __all__ = [
     "simulate_many",
     "simulate_set",
     "sweep_expired",
+    "verify_receipt",
+    "verify_receipts",
+    "write_receipts",
 ]
