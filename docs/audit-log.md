@@ -46,4 +46,6 @@ records oldest-first as dicts. The file is plain JSONL, so `jq`,
   the log in the same trust boundary as the source system.
 - Ship it somewhere tamper-evident if the audit trail matters for
   compliance. This library writes the lines; it does not sign them.
-  (Signing the log is on the roadmap.)
+  For a signed record of a single decision, issue a decision
+  receipt alongside the log line: see
+  [receipts.md](receipts.md).
