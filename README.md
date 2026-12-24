@@ -432,6 +432,7 @@ This is one of a small suite of agent security tools I build and maintain. Each 
 - [agent-redteam](https://github.com/anushamukka9/agent-redteam) runs adversarial checks against agents.
 - [ai-bom](https://github.com/anushamukka9/ai-bom) inventories what an agent is made of.
 - [agent-threat-model](https://github.com/anushamukka9/agent-threat-model) threat-models an agent system before you build it.
+- [mcp-trust-console](https://github.com/anushamukka9/mcp-trust-console) inventories the agent configs on your own machine, snapshots them, and flags what changed, including remote endpoints and pre-approved hooks.
 
 ## License
 
