@@ -117,6 +117,8 @@ below, with a scripted human confirming, declining, and cancelling),
 `examples/receipt_walkthrough.py` (signed decision receipts below:
 three decisions signed, saved, reloaded, verified, and tampered
 with so you can watch verification fail),
+`examples/scoped_rbac_walkthrough.py` (the scoped RBAC example
+below: four callers against one unchanged tickets API),
 and
 `examples/export_example.py` (the support policy exported to Rego and
 Cedar, warnings and all). Framework examples live
@@ -151,7 +153,8 @@ Cedar in [docs/export.md](docs/export.md). Simulating tool calls
 before they run in [docs/simulate.md](docs/simulate.md). Confirming
 high-risk actions in the flow, in the style of MCP elicitation, in
 [docs/elicitation.md](docs/elicitation.md). Signed decision receipts
-in [docs/receipts.md](docs/receipts.md).
+in [docs/receipts.md](docs/receipts.md). Scoped RBAC at the API layer
+in [docs/scoped-rbac.md](docs/scoped-rbac.md).
 
 ## Elicitation: a confirmation pause for high-risk actions
 
@@ -330,6 +333,33 @@ is `simulate` / `simulate_many` / `simulate_set`, with
 `load_scenarios` for the files. Full guide in
 [docs/simulate.md](docs/simulate.md); runnable walkthrough in
 `examples/simulate_walkthrough.py`.
+
+## Scoped RBAC at the API layer
+
+Signing in should not mean seeing everything. `scoped_view` layers
+scoped filtering onto an API you already have, with no authorization
+rewrite: the policy decides whether the agent may use the tool, the
+caller's token must carry the scope the action needs, and the caller
+then gets only the fields that tool may see. Read-only agents get a
+filtered view, write actions need a scoped token, and an `approve`
+decision releases no records at all while a human is deciding.
+Sensitive fields like internal notes are dropped even when a field
+list names them by mistake, unless the tool is explicitly cleared.
+
+```python
+from agent_policy_kit import load_policy, scoped_view
+
+result = scoped_view(
+    policy, action, full_rows_from_your_api,
+    presented_scopes=["tickets.read"],
+    needed_scope="tickets.read",
+    visible_fields={"tickets.read": ("id", "subject", "status", "assignee")},
+)
+```
+
+Full guide in [docs/scoped-rbac.md](docs/scoped-rbac.md); runnable
+walkthrough in `examples/scoped_rbac_walkthrough.py`, against the
+policy in `examples/policies/scoped-rbac.yaml`.
 
 ## Benchmarks
 

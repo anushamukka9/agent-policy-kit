@@ -46,6 +46,7 @@ from agent_policy_kit.receipts import (
     verify_receipts,
     write_receipts,
 )
+from agent_policy_kit.scoped_view import ScopedResult, scoped_view
 from agent_policy_kit.simulate import (
     Scenario,
     SimulationReport,
@@ -56,7 +57,7 @@ from agent_policy_kit.simulate import (
     simulate_set,
 )
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "EXPORT_FORMATS",
@@ -77,6 +78,7 @@ __all__ = [
     "Rule",
     "RuleTrace",
     "Scenario",
+    "ScopedResult",
     "SimulationReport",
     "SimulationResult",
     "VerificationResult",
@@ -101,6 +103,7 @@ __all__ = [
     "read_tail",
     "request_approval",
     "resolve_approval",
+    "scoped_view",
     "simulate",
     "simulate_many",
     "simulate_set",
