@@ -1,0 +1,48 @@
+# Scoped RBAC example policy: who may call the tickets API at all.
+#
+# This policy is gate one of three. Gate two is the scope on the
+# caller's token (checked in scoped_view), and gate three is the
+# field list for the tool (in the walkthrough). Keeping the three
+# separate is the point: this file answers "may this agent use this
+# tool", the token answers "was this caller issued that scope", and
+# the field list answers "what may the answer contain".
+
+name: scoped-rbac-policy
+version: 1
+description: Tickets API layering. Readers read, writers need a scoped token, admins wait for a human.
+default: deny
+
+rules:
+  - name: readers-may-read
+    description: Any known reader agent may list and read tickets.
+    decision: allow
+    match:
+      agent: "reader-*"
+      tool: tickets.read
+
+  - name: support-bot-may-read
+    description: The support bot reads tickets assigned to it.
+    decision: allow
+    match:
+      agent: support-bot
+      tool: tickets.read
+      args.assignee: "{agent}"
+
+  - name: writers-may-comment-with-scope
+    description: Writer agents may comment. The token scope gate still applies.
+    decision: allow
+    match:
+      agent: "writer-*"
+      tool: tickets.comment
+
+  - name: admin-actions-need-a-human
+    description: Closing or reassigning a ticket is a judgment call.
+    decision: approve
+    match:
+      tool: "tickets.admin.*"
+
+  - name: no-deletes
+    description: Nobody deletes tickets through an agent, scoped token or not.
+    decision: deny
+    match:
+      tool: "tickets.delete*"
